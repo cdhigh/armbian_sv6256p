@@ -14,6 +14,7 @@
  */
 
 #include <linux/module.h>
+#include <linux/string.h>
 #include <linux/platform_device.h>
 #include <linux/nl80211.h>
 #include <linux/kthread.h>
@@ -820,8 +821,8 @@ static int ssv6xxx_load_firmware(struct ssv_hw *sh)
     if (sh->cfg.external_firmware_name[0] != 0x00) {
         dev_dbg(sh->sc->dev, KERN_INFO "Forced to use firmware \"%s\".",
                sh->cfg.external_firmware_name);
-        strncpy(firmware_name, sh->cfg.external_firmware_name,
-                SSV_FIRMWARE_MAX-1);
+        strscpy(firmware_name, sh->cfg.external_firmware_name,
+                sizeof(firmware_name));
     } else {
         SSV_GET_FW_NAME(sh, firmware_name);
         dev_dbg(sh->sc->dev, KERN_INFO "Using firmware \"%s\".", firmware_name);

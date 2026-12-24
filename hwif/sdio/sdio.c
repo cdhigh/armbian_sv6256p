@@ -16,6 +16,7 @@
 #include <linux/version.h>
 #include <linux/irq.h>
 #include <linux/module.h>
+#include <linux/string.h>
 #include <linux/vmalloc.h>
 #include <linux/platform_device.h>
 #include <linux/mmc/mmc.h>
@@ -1644,10 +1645,11 @@ static void _read_chip_id (struct ssv6xxx_sdio_glue *glue)
         }
     }
     if (*c != 0) {
-        strncpy(glue->tmp_data.chip_id, c, SSV6XXX_CHIP_ID_LENGTH);
+        strscpy_pad(glue->tmp_data.chip_id, c,
+                    sizeof(glue->tmp_data.chip_id));
         dev_info(glue->dev, "CHIP ID: %s \n", glue->tmp_data.chip_id);
-        strncpy(glue->tmp_data.short_chip_id, c, SSV6XXX_CHIP_ID_SHORT_LENGTH);
-        glue->tmp_data.short_chip_id[SSV6XXX_CHIP_ID_SHORT_LENGTH] = 0;
+        strscpy_pad(glue->tmp_data.short_chip_id, c,
+                    sizeof(glue->tmp_data.short_chip_id));
     } else {
         dev_err(glue->dev, "Failed to read chip ID");
         glue->tmp_data.chip_id[0] = 0;

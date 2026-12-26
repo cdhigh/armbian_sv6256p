@@ -15,10 +15,10 @@ This repository contains a fully functional port of the SSV6256P driver to Linux
 
 ### Tested Hardware
 
-- **SoC**: Allwinner H616 (ARM Cortex-A53)
-- **Board**: X96 Q TV Box
-- **Interface**: SDIO
-- **Kernel**: Armbian_25.05.0_linux_6.12.11-edge-sunxi64
+| **SoC** | **Board** | **Interface** | **Kernel** |
+|---------|-----------|---------------|------------|
+| Allwinner H616 (ARM Cortex-A53) | X96 Q TV Box | SDIO | Armbian_25.05.0_linux_6.12.11-edge-sunxi64 |
+| Allwinner IK316 (H313) | HiBOX 1644_V1.0 (TV Box RedOne Max) | SDIO | Armbian_27.02_linux_7.3.11-edge-sunxi64 |
 
 ## ✅ Kernel Compatibility
 
@@ -27,6 +27,7 @@ This repository contains a fully functional port of the SSV6256P driver to Linux
 | 6.12.x  | ✅ Tested    | Tested on 6.12.11 |
 | 6.13.x+ | ✅ Tested    | Tested on 6.18.23 |
 | 7.0.x+  | ✅ Expected  | Should work (API-compatible) |
+| 7.3.x   | ✅ Tested    | Tested on 7.3.11  |
 | 6.6 LTS | ✅ Tested    | Tested on 6.6.44 |
 | 5.x | ❌ Not supported | Use original driver |
 | 4.x | ❌ Not supported | Use original driver |
@@ -157,4 +158,3 @@ sudo dkms remove ssv6x5x/6.0.0 --all
 * Vendor driver sources
 * Linux mac80211 maintainers for API references
 * Community help on porting legacy Wi‑Fi drivers
-

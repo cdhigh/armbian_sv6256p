@@ -1057,19 +1057,21 @@ static int _acquire_new_ampdu_ssn_slot(struct ssv_softc *sc, struct sk_buff *amp
         if (ssv_sta_priv->ampdu_ssn[i].tx_pkt_run_no == sc->tx_pkt_run_no) {
             dbgprint(&sc->cmd_data, sc->log_ctrl, LOG_AMPDU_SSN,
                      "Find the duplicated tx_pkt_run_no[%d]:ssn at slot %d", sc->tx_pkt_run_no, i);
-            ampdu_tid = &(ssv_sta_priv->ampdu_tid[ssv_sta_priv->ampdu_ssn[i].tid_no]);
-            for (k = 0; k < ssv_sta_priv->ampdu_ssn[i].mpdu_num; k++) {
-                u16 ssn = ssv_sta_priv->ampdu_ssn[i].ssn[k];
-                struct sk_buff *mpdu;
-                u32 skb_ssn;
-                struct SKB_info_st *skb_info;
-                dbgprint(&sc->cmd_data, sc->log_ctrl, LOG_AMPDU_SSN," %d", ssn);
-                mpdu = INDEX_PKT_BY_SSN(ampdu_tid, ssn);
-                skb_ssn = (mpdu == NULL) ? (-1) : ampdu_skb_ssn(mpdu);
-                if (skb_ssn != ssn)
-                    continue;
-                skb_info = (struct SKB_info_st *) (mpdu->head);
-                skb_info->ampdu_tx_status = AMPDU_ST_RETRY;
+            if (ssv_sta_priv->ampdu_ssn[i].tid_no < WMM_TID_NUM) {
+                ampdu_tid = &(ssv_sta_priv->ampdu_tid[ssv_sta_priv->ampdu_ssn[i].tid_no]);
+                for (k = 0; k < ssv_sta_priv->ampdu_ssn[i].mpdu_num; k++) {
+                    u16 ssn = ssv_sta_priv->ampdu_ssn[i].ssn[k];
+                    struct sk_buff *mpdu;
+                    u32 skb_ssn;
+                    struct SKB_info_st *skb_info;
+                    dbgprint(&sc->cmd_data, sc->log_ctrl, LOG_AMPDU_SSN," %d", ssn);
+                    mpdu = INDEX_PKT_BY_SSN(ampdu_tid, ssn);
+                    skb_ssn = (mpdu == NULL) ? (-1) : ampdu_skb_ssn(mpdu);
+                    if (skb_ssn != ssn)
+                        continue;
+                    skb_info = (struct SKB_info_st *) (mpdu->head);
+                    skb_info->ampdu_tx_status = AMPDU_ST_RETRY;
+                }
             }
             dbgprint(&sc->cmd_data, sc->log_ctrl, LOG_AMPDU_SSN,"\n current slot content");
             for (j =0 ; j < MAX_CONCUR_AMPDU; j++) {
@@ -1876,6 +1878,11 @@ void ssv6200_ampdu_no_BA_handler (struct ieee80211_hw *hw, struct sk_buff *skb)
         dev_kfree_skb_any(skb);
         return;
     }
+    /* TID comes from a received frame, ampdu_tid[] has only WMM_TID_NUM entries */
+    if (tidno >= WMM_TID_NUM) {
+        dev_kfree_skb_any(skb);
+        return;
+    }
     ssv_sta_priv = (struct ssv_sta_priv_data *) sta->drv_priv;
     down_read(&sc->sta_info_sem);
     if ((ssv_sta_priv->sta_info->s_flags & STA_FLAG_VALID) == 0) {
@@ -1977,6 +1984,11 @@ void ssv6200_ampdu_BA_handler (struct ieee80211_hw *hw, struct sk_buff *skb)
     sn_bit_map[0] = BA_frame->BA_sn_bit_map[0];
     sn_bit_map[1] = BA_frame->BA_sn_bit_map[1];
     tid_no = BA_frame->tid_info;
+    /* TID comes from a received frame, ampdu_tid[] has only WMM_TID_NUM entries */
+    if (tid_no >= WMM_TID_NUM) {
+        dev_kfree_skb_any(skb);
+        return;
+    }
     ssv_sta_priv->ampdu_mib_total_BA_counter++;
     if (ssv_sta_priv->ampdu_tid[tid_no].state == AMPDU_STATE_STOP) {
         prn_aggr_err(sc, "ssv6200_ampdu_BA_handler state == AMPDU_STATE_STOP.\n");

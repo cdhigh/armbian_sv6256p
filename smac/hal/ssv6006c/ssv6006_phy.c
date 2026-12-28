@@ -1914,6 +1914,10 @@ static void ssv6006_rc_no_ba_handler(struct ssv_softc *sc, struct sk_buff *repor
         return;
     }
     tid_no = ssv_sta_priv->ampdu_ssn[cur_ampdu_idx].tid_no;
+    if (tid_no >= WMM_TID_NUM) {
+        up_read(&sc->sta_info_sem);
+        return;
+    }
     ampdu_tid = &(ssv_sta_priv->ampdu_tid[tid_no]);
     for (i = 0; i < ssv_sta_priv->ampdu_ssn[cur_ampdu_idx].mpdu_num; i++) {
         u16 ssn = ssv_sta_priv->ampdu_ssn[cur_ampdu_idx].ssn[i];

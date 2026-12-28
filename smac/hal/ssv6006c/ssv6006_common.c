@@ -21,6 +21,7 @@
 #include <linux/etherdevice.h>
 #include <linux/string.h>
 #include <linux/platform_device.h>
+#include <linux/ratelimit.h>
 #include "ssv6006_cfg.h"
 #include "ssv6006_mac.h"
 #include <smac/dev.h>
@@ -433,6 +434,12 @@ static void ssv6006_ampdu_ba_handler (struct ieee80211_hw *hw, struct sk_buff *s
     sn_bit_map[0] = BA_frame->BA_sn_bit_map[0];
     sn_bit_map[1] = BA_frame->BA_sn_bit_map[1];
     tid_no = BA_frame->tid_info;
+    /* TID comes from a received frame, ampdu_tid[] has only WMM_TID_NUM entries */
+    if (tid_no >= WMM_TID_NUM) {
+        printk_ratelimited(KERN_WARNING "ssv6x5x: BA with invalid TID %d ignored\n", tid_no);
+        dev_kfree_skb_any(skb);
+        return;
+    }
     ssv_sta_priv->ampdu_mib_total_BA_counter++;
     if (ssv_sta_priv->ampdu_tid[tid_no].state == AMPDU_STATE_STOP) {
         prn_aggr_err(sc, "%s: state == AMPDU_STATE_STOP.\n", __func__);
